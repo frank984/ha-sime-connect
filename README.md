@@ -35,8 +35,9 @@ python tools/make_sime_api.py /path/to/main.js
 ```
 
 `main.js` is the Cordova/Ionic bundle of the SIME app (`www/build/main.js`) from a copy you are
-entitled to use. The script writes `sime_api.json` next to the connector and prints nothing
-sensitive. See [`sime_api.example.json`](sime_api.example.json) for the shape.
+entitled to use. The script writes `sime_connect/sime_api.json` and prints nothing sensitive. See
+[`sime_api.example.json`](sime_api.example.json) for the shape. For the add-on, copy that file to
+`/share/sime_api.json` on the Home Assistant host.
 
 ### 2. `sime_credentials.json` — your account
 
@@ -47,25 +48,34 @@ sensitive. See [`sime_api.example.json`](sime_api.example.json) for the shape.
 - Add-on: put it at `/share/sime_credentials.json` on the Home Assistant host (Samba/SSH).
 - Standalone: put it next to the connector, or set `SIME_CREDENTIALS=/path/to/file`.
 
-## Run it as a Home Assistant add-on
+## Install as a Home Assistant add-on (custom repository)
 
-1. Copy the `addon/` folder to your HA add-ons share (e.g. `\\homeassistant.local\addons\sime_connect`).
-2. Put the build payload in `addon/app/` (see [`addon/app/README.md`](addon/app/README.md)):
-   - `sime_connector.py` (copy of the repo root file)
-   - `sime_api.json` (the one you generated)
-3. Create `/share/sime_credentials.json` with your account.
-4. In Home Assistant → **Settings → Add-ons → Add-on store → ⋮ → Reload**, then install
-   **SIME Connect** and start it. It reads every 3 minutes.
+This is a Home Assistant **add-on**, so it installs from the **Add-on Store**, not from HACS
+(HACS manages custom integrations, Lovelace cards and themes — not add-ons). Adding this repo as a
+custom add-on repository is the add-on equivalent of a "custom repository".
 
-The add-on authenticates to Home Assistant through the Supervisor, so no token is needed there.
+1. Put the two files on the HA host, in `/share` (over the Samba add-on, SSH, or the File editor):
+   - `/share/sime_api.json` — generated as above.
+   - `/share/sime_credentials.json` — your account.
+2. In Home Assistant go to **Settings → Add-ons → Add-on Store**.
+3. Open the **⋮** menu (top right) → **Repositories**, paste
+   `https://github.com/frank984/ha-sime-connect` and **Add**.
+4. The **SIME Connect** add-on appears in the store. Install it, then **Start** it. The Supervisor
+   builds the image on your device (a couple of minutes the first time) and it reads every 3 minutes.
+
+The add-on authenticates to Home Assistant through the Supervisor, so no token is needed there. No
+secrets are baked into the image — it reads them from `/share` at runtime.
 
 ## Run it standalone (PC, server, cron…)
 
 ```sh
 export HA_URL="http://homeassistant.local:8123"
-export HA_TOKEN="<a long-lived access token>"     # or HA_TOKEN_FILE=/path/to/token.txt
-python sime_connector.py --every 3                 # minutes; use --every 0 for a single read
+export HA_TOKEN="<a long-lived access token>"            # or HA_TOKEN_FILE=/path/to/token.txt
+python sime_connect/sime_connector.py --every 3          # minutes; use --every 0 for a single read
 ```
+
+Keep `sime_api.json` in `sime_connect/` (where `make_sime_api.py` writes it) and
+`sime_credentials.json` next to it, or point at them with `SIME_API_FILE` / `SIME_CREDENTIALS`.
 
 Handy flags:
 

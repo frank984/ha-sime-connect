@@ -12,10 +12,6 @@ ha_token.txt
 main.js
 www/
 
-# Add-on build payload (contains the generated sime_api.json)
-addon/app/sime_api.json
-addon/app/sime_connector.py
-
 # Python
 __pycache__/
 *.pyc

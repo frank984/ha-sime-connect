@@ -2,6 +2,7 @@ name: SIME Connect
 version: "1.0.0"
 slug: sime_connect
 description: SIME Connect (cloud) boiler -> Home Assistant sensor.caldaia_* / sensor.termostato_sime_* entities
+url: https://github.com/frank984/ha-sime-connect/tree/main/sime_connect
 arch:
   - aarch64
   - amd64

@@ -8,7 +8,9 @@ are NOT distributed with this project. Extract them from your own installed app:
      app from your own device or an .apk you downloaded yourself).
   2. Run:
          python tools/make_sime_api.py path/to/main.js
-     This writes sime_api.json next to the connector. The file is git-ignored.
+     This writes sime_connect/sime_api.json (git-ignored). For the add-on, copy that file to
+     /share/sime_api.json on the Home Assistant host; for standalone use it is already next to the
+     connector.
 
 Nothing is printed to the console. This script only reads the file you point it at; it does not
 download anything and ships no credentials of its own.
@@ -20,7 +22,7 @@ import re
 import sys
 from pathlib import Path
 
-OUT = Path(__file__).resolve().parents[1] / "sime_api.json"
+OUT = Path(__file__).resolve().parents[1] / "sime_connect" / "sime_api.json"
 
 
 def build(main_js: Path) -> dict:
@@ -46,8 +48,9 @@ def main() -> None:
     src = Path(sys.argv[1])
     if not src.exists():
         sys.exit(f"file not found: {src}")
+    OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(build(src), indent=2), encoding="utf-8")
-    print(f"wrote {OUT.name} ({OUT})  -- keep it private, it is git-ignored")
+    print(f"wrote {OUT}  -- keep it private (git-ignored). For the add-on, copy it to /share/sime_api.json")
 
 
 if __name__ == "__main__":

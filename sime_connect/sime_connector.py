@@ -86,13 +86,16 @@ SENSORS = [
 def load_api() -> dict:
     """SIME gateway constants, from sime_api.json.
 
-    Search order: $SIME_API_FILE, ./sime_api.json (next to this script), ./data/sime_api.json.
-    Generate the file with tools/make_sime_api.py (see README) -- it is never committed.
+    Search order: $SIME_API_FILE, /share/sime_api.json (add-on), ./sime_api.json (next to this
+    script), ./data/sime_api.json, ./sime_api.json (current dir). Generate the file with
+    tools/make_sime_api.py (see README) -- it is never committed.
     """
     cands = []
     if os.environ.get("SIME_API_FILE"):
         cands.append(Path(os.environ["SIME_API_FILE"]))
-    cands += [ROOT / "sime_api.json", ROOT / "data" / "sime_api.json"]
+    if ON_ADDON:
+        cands.append(Path("/share/sime_api.json"))
+    cands += [ROOT / "sime_api.json", ROOT / "data" / "sime_api.json", Path("sime_api.json")]
     for p in cands:
         if p and p.exists():
             return json.loads(p.read_text(encoding="utf-8"))
@@ -105,7 +108,8 @@ def load_creds(path: str | None) -> dict:
         cands.append(Path(os.environ["SIME_CREDENTIALS"]))
     if ON_ADDON:
         cands.append(Path("/share/sime_credentials.json"))
-    cands += [ROOT / "sime_credentials.json", ROOT / "data" / "sime_credentials.json"]
+    cands += [ROOT / "sime_credentials.json", ROOT / "data" / "sime_credentials.json",
+              Path("sime_credentials.json")]
     for p in cands:
         if p and p.exists():
             return json.loads(p.read_text(encoding="utf-8"))
