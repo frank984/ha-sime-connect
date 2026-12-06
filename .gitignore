@@ -1,0 +1,29 @@
+# Secrets and personal data -- NEVER commit these
+sime_api.json
+sime_credentials.json
+*credentials*.json
+!sime_credentials.example.json
+ha_token.txt
+*.token
+.env
+
+# App bundle (proprietary -- do not redistribute)
+*.apk
+main.js
+www/
+
+# Add-on build payload (contains the generated sime_api.json)
+addon/app/sime_api.json
+addon/app/sime_connector.py
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

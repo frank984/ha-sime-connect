@@ -1,0 +1,11 @@
+{
+  "_comment": "Structural example only -- NO real values. Generate the real sime_api.json with tools/make_sime_api.py from your own copy of the SIME app bundle. These constants are embedded in the SIME app, are the same for every SIME user, and are NOT distributed here.",
+  "base": "https://api.sime.it",
+  "port": "<PORT>",
+  "endpoint_users": "<ENDPOINT_USERS path>",
+  "endpoint_sf": "<ENDPOINT_SF path>",
+  "base_url_tb": "<ThingsBoard base path>",
+  "gio_base_url": "<giordano REST base path>",
+  "auth_basic_wso2": "Basic <REDACTED - from the SIME app, do not share>",
+  "wso2_query": "?grant_type=password&username=<APP_USER>&password=<APP_USER_PASSWORD>&scope=<SCOPES>"
+}
