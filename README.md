@@ -1,4 +1,5 @@
 # ha-sime-connect
+<img width="1536" height="1024" alt="image" src="https://github.com/user-attachments/assets/2d152894-f424-4db1-803d-b99564696aaa" />
 
 Bring your **SIME Connect** boiler into **Home Assistant**. The connector logs in to the SIME
 cloud, reads the boiler and room-thermostat telemetry, and publishes it as `sensor.caldaia_*` and
