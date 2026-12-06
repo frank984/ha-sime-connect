@@ -37,5 +37,11 @@ described in the repository README (`input_boolean.caldaia_controllo_auto`,
 
 - Tested with a SmartPlus (Giordano `PLUS` gateway) boiler; other Giordano-based SIME devices use
   the same protocol.
-- Unofficial, not affiliated with SIME. Using non-public APIs may be against SIME's terms of
-  service — your decision. No warranty.
+- Unofficial, independent project — not affiliated with, endorsed by or supported by SIME; product
+  names and trademarks belong to their respective owners. Using non-public APIs may conflict with
+  SIME's terms of service, and verifying whether such use is permitted is the user's responsibility.
+- The software is provided "as is", without warranty of any kind. To the maximum extent permitted by
+  applicable law, the authors and contributors accept no liability for any direct or indirect
+  damage, malfunction, loss of data, or effect on the heating appliance or on third parties arising
+  from its installation, configuration or use (including the optional setpoint control). You install
+  and use it entirely at your own risk and under your own responsibility.

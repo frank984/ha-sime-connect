@@ -6,9 +6,21 @@ cloud, reads the boiler and room-thermostat telemetry, and publishes it as `sens
 `sensor.termostato_sime_*` entities. It can run as a Home Assistant add-on or as a plain Python
 script. Optionally, and only if you opt in, it can also set the room setpoint.
 
-> **Unofficial.** This project is not affiliated with SIME. It talks to the same private cloud API
-> the SIME Connect app uses. That may be against SIME's terms of service — whether to use it is your
-> call. No warranty; use at your own risk.
+> **Unofficial project — disclaimer and limitation of liability.** This project is an independent,
+> community effort. It is not affiliated with, endorsed by, or supported by SIME (Fonderie SIME
+> S.p.A.) or any of its subsidiaries, and all product names and trademarks belong to their
+> respective owners. It communicates with the same private cloud API used by the official SIME
+> Connect application; doing so may conflict with SIME's terms of service, and it remains the sole
+> responsibility of each user to verify whether such use is permitted in their own circumstances.
+>
+> The software is provided "as is", without warranty of any kind, express or implied, including but
+> not limited to the warranties of merchantability, fitness for a particular purpose and
+> non-infringement. To the maximum extent permitted by applicable law, the authors and contributors
+> accept no responsibility and shall not be held liable for any direct, indirect, incidental or
+> consequential damage, malfunction, loss of data, service interruption, or any effect on the
+> heating appliance or on third parties, arising from the installation, configuration or use of this
+> software, including the optional setpoint-control feature. By installing or using it you
+> acknowledge that you do so entirely at your own risk and under your own responsibility.
 
 Tested with a SmartPlus (Giordano `PLUS` gateway) boiler. Other Giordano-based SIME devices use the
 same protocol and should work; the connector discovers whatever devices are on your account.
