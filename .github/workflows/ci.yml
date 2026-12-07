@@ -1,0 +1,41 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ruff pyyaml
+      - name: Critical lint (syntax / undefined names)
+        run: ruff check --select E9,F63,F7,F82 sime_connect tools
+      - name: Validate add-on YAML
+        run: |
+          python - <<'PY'
+          import yaml, pathlib
+          for f in ["sime_connect/config.yaml", "sime_connect/build.yaml", "repository.yaml"]:
+              yaml.safe_load(pathlib.Path(f).read_text(encoding="utf-8"))
+              print("ok", f)
+          PY
+  compat:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        include:
+          - python-version: "3.9"
+            os: ubuntu-22.04
+          - python-version: "3.12"
+            os: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Byte-compile all Python (Py ${{ matrix.python-version }})
+        run: python -m compileall -q sime_connect tools
