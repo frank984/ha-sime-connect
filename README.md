@@ -1,4 +1,13 @@
 # ha-sime-connect
+
+[![CI](https://github.com/frank984/ha-sime-connect/actions/workflows/ci.yml/badge.svg)](https://github.com/frank984/ha-sime-connect/actions/workflows/ci.yml)
+[![Add-on version](https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2Ffrank984%2Fha-sime-connect%2Fmain%2Fsime_connect%2Fconfig.yaml&query=%24.version&label=add-on&prefix=v&color=1d9bf0)](https://github.com/frank984/ha-sime-connect/blob/main/sime_connect/config.yaml)
+[![License: MIT](https://img.shields.io/github/license/frank984/ha-sime-connect?color=green)](LICENSE)
+![Architectures](https://img.shields.io/badge/arch-aarch64%20%7C%20amd64-informational)
+[![Home Assistant forum](https://img.shields.io/badge/community-forum-41bdf5?logo=home-assistant&logoColor=white)](https://community.home-assistant.io/t/sime-connect-boiler-integration-add-on/1038336)
+
+[![Open your Home Assistant instance and add this add-on repository.](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Ffrank984%2Fha-sime-connect)
+
 <img width="1536" height="1024" alt="image" src="https://github.com/user-attachments/assets/2d152894-f424-4db1-803d-b99564696aaa" />
 
 Bring your **SIME Connect** boiler into **Home Assistant**. The connector logs in to the SIME
