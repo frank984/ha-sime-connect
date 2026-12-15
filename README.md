@@ -8,7 +8,7 @@
 
 [![Open your Home Assistant instance and add this add-on repository.](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Ffrank984%2Fha-sime-connect)
 
-<img alt="SIME Connect → Home Assistant: telemetry by default, optional opt-in room-setpoint and DHW (hot water) setpoint control" src="images/banner.svg" width="100%">
+<img alt="SIME Connect → Home Assistant: telemetry by default, optional opt-in room and DHW (hot water) setpoint control" src="images/banner.jpg" width="100%">
 
 Bring your **SIME Connect** boiler into **Home Assistant**. The connector logs in to the SIME
 cloud, reads the boiler and room-thermostat telemetry, and publishes it as `sensor.caldaia_*` and
