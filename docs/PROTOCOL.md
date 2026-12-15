@@ -34,9 +34,18 @@ Placeholders below (`<...>`) stand for values your `sime_api.json` supplies.
 
 ## Writing (optional control)
 
+**Room setpoint (zone 1):**
 `<GIO_BASE_URL>/commands/send/write/<mac>?type=<...>&temperature=<green x10>&mode=WINTER&cid=<uuid>`
 body `[{"command":"room-temperature-set-man-z1","values":["<°C x10>"]}]`,
 headers `Authorization: Bearer <token_brt>` + `Security`.
+
+**DHW (domestic hot water) setpoint:** same endpoint, but simpler —
+`<GIO_BASE_URL>/commands/send/write/<mac>?type=<...>&cid=<uuid>` (NO `mode`, NO `temperature`)
+body `[{"command":"DHW_SETPOINT","values":["<°C>"]}]`.
+The DHW value is **plain °C, not ×10** (e.g. `"50"`), integer, allowed range **10–60 °C**. It is
+independent of the heating season/zone mode (no MANUAL precondition). `type` still has to match the
+gateway (SmartPlus = `GIORDANOPLUS`). Verified against a SmartPlus device: the cloud answered
+`{status: OK}` and `hot_water_set` followed on the next telemetry read.
 
 Two gotchas learned the hard way:
 - **`type` must match the real gateway.** SmartPlus devices report `gateway_type = PLUS` on their
