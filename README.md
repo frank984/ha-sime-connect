@@ -15,6 +15,7 @@ cloud, reads the boiler and room-thermostat telemetry, and publishes it as `sens
 `sensor.termostato_sime_*` entities. It can run as a Home Assistant add-on or as a plain Python
 script. Optionally, and only if you opt in, it can also set the room setpoint.
 
+
 > **Unofficial project — disclaimer and limitation of liability.** This project is an independent,
 > community effort. It is not affiliated with, endorsed by, or supported by SIME (Fonderie SIME
 > S.p.A.) or any of its subsidiaries, and all product names and trademarks belong to their
@@ -128,11 +129,10 @@ Writing only works when the **SIME zone is in MANUAL** mode on the app/thermosta
 **must** be addressed with the right gateway type (SmartPlus = `GIORDANOPLUS`) or it silently
 ignores the command. Details in [`docs/PROTOCOL.md`](docs/PROTOCOL.md).
 
-## What is deliberately not in this repo
+## Community Discussion
 
-No credentials, tokens or personal data of any kind: no SIME gateway secrets, no account
-email/password, no Home Assistant URL or token, no device MAC / IoT id / serial number, and no app
-bundle or APK. You supply those locally; `.gitignore` keeps them out of git.
+For questions, feedback, troubleshooting, and sharing experiences, join the discussion on the 
+[**Home Assistant Community Forum**](https://community.home-assistant.io/t/sime-connect-boiler-integration-add-on/1038336?u=frank984)
 
 ## License
 
