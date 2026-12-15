@@ -129,6 +129,21 @@ Writing only works when the **SIME zone is in MANUAL** mode on the app/thermosta
 **must** be addressed with the right gateway type (SmartPlus = `GIORDANOPLUS`) or it silently
 ignores the command. Details in [`docs/PROTOCOL.md`](docs/PROTOCOL.md).
 
+### Optional: controlling the DHW (hot water) setpoint
+
+The connector can also set the **domestic hot water** setpoint. Create these helpers and it will
+drive it:
+
+- `input_number.caldaia_setpoint_acs` — the DHW setpoint, **min 10, max 60, step 1** (°C). On
+  startup the connector adopts its value as a reference **without writing**; it only writes when you
+  change it.
+- `input_boolean.caldaia_controllo_acs` *(optional)* — if present, it gates the feature: the
+  connector drives the DHW setpoint only while this is **on**.
+
+Unlike the room setpoint, the DHW setpoint needs **no** MANUAL zone mode — it is a direct device
+parameter. The device must still be addressed with the right gateway type (SmartPlus =
+`GIORDANOPLUS`). The connector reports each cycle on `sensor.caldaia_controllo_acs_stato`.
+
 ## Community Discussion
 
 For questions, feedback, troubleshooting, and sharing experiences, join the discussion on the 

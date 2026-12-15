@@ -5,9 +5,10 @@ api.sime.it:8243) and publishes it as Home Assistant entities (sensor.caldaia_* 
 sensor.termostato_sime_* / sensor.sime_caldaia). Runs as a Home Assistant add-on or as a
 plain Python script on any machine that can reach Home Assistant and the SIME cloud.
 
-It also supports an OPTIONAL, opt-in control of the room setpoint (zone 1). Control does
-nothing unless you create the helper entities documented in the README and the SIME zone is
-set to MANUAL; by default the connector only reads.
+It also supports an OPTIONAL, opt-in control of the room setpoint (zone 1) and of the DHW
+(domestic hot water) setpoint. Control does nothing unless you create the helper entities
+documented in the README; the room control additionally needs the SIME zone in MANUAL. By
+default the connector only reads.
 
 No secrets are hardcoded in this file. Two inputs are required and are NEVER stored in the
 repository:
@@ -172,6 +173,7 @@ class Sime:
         self._cmd = None          # last boiler command (auto): "on" / "off"
         self._cmd_ts = 0.0        # when it was issued
         self._man_sp = None       # last setpoint written in manual mode (°C)
+        self._acs_sp = None       # last DHW (hot water) setpoint written (°C)
         self._type_cache = {}     # mac -> write type (GIORDANO / GIORDANOPLUS / GIORFULL)
 
     def device_type(self, dev):
@@ -245,6 +247,22 @@ class Sime:
                + urllib.parse.quote(mac) + "?" + urllib.parse.urlencode(q))
         return http("POST", url, {"Authorization": "Bearer " + self.tok_brt, "Security": self.sec}, body)
 
+    def set_dhw_setpoint(self, dev, celsius):
+        """Write the DHW (domestic hot water) setpoint to the SIME cloud (DHW_SETPOINT).
+        Unlike the room setpoint, the value is PLAIN °C (NOT ×10) and the write carries
+        neither 'mode' nor the 'green' temperature. 'type' still must match the real gateway
+        (PLUS -> GIORDANOPLUS) or the device answers OK but silently ignores the command.
+        Allowed range 10-60 °C, integer. value = °C as a string (e.g. 50.0 -> '50')."""
+        mac = (dev.get("Mac_Address__c") or "").lower()
+        if not mac or not self.tok_brt:
+            raise RuntimeError("missing mac or token_brt for the write")
+        value = str(int(round(float(celsius))))
+        body = [{"command": "DHW_SETPOINT", "values": [value]}]
+        q = {"type": self.device_type(dev), "cid": uuid.uuid4().hex}
+        url = (f'{self.base}{self.api["gio_base_url"]}/commands/send/write/'
+               + urllib.parse.quote(mac) + "?" + urllib.parse.urlencode(q))
+        return http("POST", url, {"Authorization": "Bearer " + self.tok_brt, "Security": self.sec}, body)
+
     def control(self, ha, dev, telem):
         """OPTIONAL, opt-in. With input_boolean.caldaia_controllo_auto ON, raise/lower the thermostat
         setpoint based on whether any room is calling for heat (binary_sensor.caldaia_richiesta_calore),
@@ -305,6 +323,37 @@ class Sime:
             if e.code == 400:
                 self._cmd, self._cmd_ts = want, now
                 return f"setpoint {target}°C already ok ({want})"
+            raise
+
+    def control_dhw(self, ha, dev, telem):
+        """OPTIONAL, opt-in. Keep the DHW (hot water) setpoint = input_number.caldaia_setpoint_acs.
+        Writes ONLY when you move the slider (tracked via self._acs_sp), clamped to 10-60 °C; like
+        the zone control it adopts the value as a reference on startup WITHOUT writing. Does nothing
+        if the helper does not exist, or if input_boolean.caldaia_controllo_acs exists and is off."""
+        gate = ha.get("input_boolean.caldaia_controllo_acs")
+        if gate and gate.get("state") != "on":
+            self._acs_sp = None
+            return "disabled"
+        sp = num((ha.get("input_number.caldaia_setpoint_acs") or {}).get("state"))
+        if sp is None:
+            self._acs_sp = None
+            return "no setpoint helper"
+        sp = int(round(sp))
+        if not (10 <= sp <= 60):
+            return f"{sp}°C out of range 10-60, ignored"
+        if self._acs_sp is None:
+            self._acs_sp = sp
+            return f"reference {sp}°C (startup, no write)"
+        if self._acs_sp == sp:
+            return f"setpoint {sp}°C"
+        try:
+            self.set_dhw_setpoint(dev, sp)
+            self._acs_sp = sp
+            return f"wrote setpoint {sp}°C"
+        except urllib.error.HTTPError as e:
+            if e.code == 400:                  # value already set: treat as reached
+                self._acs_sp = sp
+                return f"setpoint {sp}°C already ok"
             raise
 
 
@@ -368,6 +417,17 @@ def main() -> None:
                     ha.set_state("sensor.caldaia_controllo_stato", (sime._cmd or "idle"),
                                  {"friendly_name": "Boiler control: last cycle",
                                   "icon": "mdi:cog-clockwise", "last_result": res,
+                                  "updated": time.strftime("%H:%M:%S")})
+                    # optional DHW (hot water) setpoint control, independent of the zone control
+                    try:
+                        res_acs = sime.control_dhw(ha, d, t)
+                        ctrl += " | acs: " + res_acs
+                    except Exception as e:
+                        res_acs = f"error: {e}"
+                        ctrl += " | acs " + res_acs
+                    ha.set_state("sensor.caldaia_controllo_acs_stato", (sime._acs_sp or "idle"),
+                                 {"friendly_name": "Boiler DHW control: last cycle",
+                                  "icon": "mdi:water-thermometer", "last_result": res_acs,
                                   "updated": time.strftime("%H:%M:%S")})
                 log(f"{name}: room {t.get('room_temperature')}°C set {t.get('room_temperature_set')} "
                     f"flow {t.get('heating_temperature')} DHW {t.get('hot_water_temperature')} "
